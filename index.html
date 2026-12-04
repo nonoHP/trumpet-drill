@@ -144,7 +144,22 @@ details[open]>summary::before{content:'▾'}
 .vt td{padding:6px 4px;border-top:1px solid var(--line)}
 .vt td:first-child{font-weight:900;color:var(--brass2);white-space:nowrap;width:4.5em}
 .series{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 4px}
-.series span{background:var(--bg);border:2px solid var(--brass);border-radius:10px;padding:2px 9px;font-weight:700;font-size:15px;white-space:nowrap}
+.series span,.series button{font:inherit;color:var(--ink);background:var(--bg);border:2px solid var(--brass);border-radius:10px;padding:2px 9px;font-weight:700;font-size:15px;white-space:nowrap}
+.series button{min-height:40px;cursor:pointer}
+.series button::before{content:'♪ ';color:var(--brass2)}
+.kn{max-width:820px}
+.kn>.how{margin-bottom:12px;max-width:none}
+.ktoc{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.ktoc .pill{min-height:40px;font-size:14px;padding:0 11px}
+.how h3{font-size:20px}
+.how h4{font-size:16px;margin:14px 0 4px;color:var(--brass2)}
+.how ul,.how ol{margin:0 0 8px;padding-left:1.3em;font-size:15px}
+.how li{margin:4px 0}
+.tip{border-left:4px solid var(--brass);background:var(--bg);border-radius:0 12px 12px 0;padding:8px 12px;margin:10px 0 4px;font-size:15px}
+.vt td.w{width:8.2em;white-space:normal;color:var(--ink);font-weight:700;padding-right:8px}
+.qa dt{font-weight:900;margin:12px 0 2px}
+.qa dt::before{content:'Q ';color:var(--brass2)}
+.qa dd{margin:0 0 0 1.2em;font-size:15px}
 .foot{font-size:13px;color:var(--sub);margin-top:22px}
 .reset{font:inherit;font-size:14px;background:none;border:0;color:var(--sub);text-decoration:underline;cursor:pointer;min-height:44px;padding:0}
 @media(max-width:820px){.board{grid-template-columns:minmax(0,1fr)}}
@@ -162,7 +177,7 @@ details[open]>summary::before{content:'▾'}
     <a href="#sheet" data-tab="sheet">楽譜</a>
     <a href="#load" data-tab="load">読み込み</a>
     <a href="#metro" data-tab="metro">メトロノーム</a>
-    <a href="#how" data-tab="how">しくみ</a>
+    <a href="#how" data-tab="how">知識</a>
   </nav>
 </header>
 
@@ -275,23 +290,139 @@ details[open]>summary::before{content:'▾'}
         </div>
     </div>
   </section>
-  <section class="how" data-view="how" hidden>
-    <h3>ピストンのしくみ</h3>
-    <p>押すと管が長くなって、音が下がります。</p>
-    <table class="vt"><tbody>
-      <tr><td>2</td><td>半音下がる</td></tr>
-      <tr><td>1</td><td>1音（全音）下がる</td></tr>
-      <tr><td>1・2</td><td>1音半下がる（3でも同じ）</td></tr>
-      <tr><td>2・3</td><td>2音下がる</td></tr>
-      <tr><td>1・3</td><td>2音半下がる</td></tr>
-      <tr><td>1・2・3</td><td>3音下がる</td></tr>
-    </tbody></table>
-    <h3>同じ指で何個も音が出る</h3>
-    <p>どれも押さないままでも、唇の締め方と息のスピードで次の音が出ます。上の音ほど唇を締めます。</p>
-    <div class="series"><span>ド C4</span><span>ソ G4</span><span>ド C5</span><span>ミ E5</span><span>ソ G5</span><span>ド C6</span></div>
-    <p>だから運指が合っていても、唇がちがう段にいると別の音になります。クイズの「音を聞く」で高さも覚えましょう。</p>
-    <h3>楽譜の音と実際の音</h3>
-    <p>B♭トランペットは、楽譜の「ド」を吹くとピアノの「シ♭」が鳴ります。この表は楽譜どおりの名前で、「実音」はピアノで鳴る音です。</p>
+  <section class="kn" data-view="how" hidden>
+    <h2>トランペットの知識</h2>
+    <p class="hint">はじめて吹く人向けのまとめです。気になるところから読んでください。♪の付いたボタンは、押すと音が鳴ります。</p>
+    <div class="ktoc" id="ktoc">
+      <button class="pill" data-go="k-parts">各部の名前</button><button class="pill" data-go="k-hold">構え方</button><button class="pill" data-go="k-breath">呼吸</button><button class="pill" data-go="k-emb">口の形</button><button class="pill" data-go="k-tongue">タンギング</button><button class="pill" data-go="k-pitch">音の高さ</button><button class="pill" data-go="k-trans">楽譜と実音</button><button class="pill" data-go="k-practice">練習メニュー</button><button class="pill" data-go="k-care">お手入れ</button><button class="pill" data-go="k-qa">よくある悩み</button><button class="pill" data-go="k-sign">楽譜の記号</button>
+    </div>
+
+    <article class="how" id="k-parts">
+      <h3>各部の名前</h3>
+      <table class="vt"><tbody>
+        <tr><td class="w">マウスピース</td><td>口を当てて、唇をふるわせるところ。本体には軽く差しこむだけ（ねじこまない）。</td></tr>
+        <tr><td class="w">リードパイプ</td><td>マウスピースから息が最初に入る管。</td></tr>
+        <tr><td class="w">ピストン</td><td>指で押すところ（バルブとも言う）。口に近いほうから1番・2番・3番。</td></tr>
+        <tr><td class="w">主管抜差管</td><td>U字の管。抜き差しして、楽器全体の音程（チューニング）を合わせる。</td></tr>
+        <tr><td class="w">第1・第3<br>抜差管</td><td>吹きながら指で動かせる管。低いレ・ド♯など、音が高めになる音を直す。</td></tr>
+        <tr><td class="w">ウォーターキー</td><td>管にたまった水（息の水分）を出すレバー。「つば抜き」とも言う。</td></tr>
+        <tr><td class="w">ベル</td><td>音が出てくるラッパの口。</td></tr>
+      </tbody></table>
+    </article>
+
+    <article class="how" id="k-hold">
+      <h3>構え方と姿勢</h3>
+      <h4>左手</h4>
+      <ul><li>ピストンのまわりの管を包むように持ち、楽器の重さは左手で支える。</li><li>第3抜差管のリングに薬指（または中指）を入れる。</li></ul>
+      <h4>右手</h4>
+      <ul><li>親指は第1ピストンの下あたりの管にそえる。</li><li>人差し指・中指・薬指の指先（腹）をピストンの上にのせる。指は軽く丸める。</li><li>小指はフックに軽くそえるか、浮かせておく。フックを引っぱって楽器を口に押しつけない。</li><li>ピストンは、まっすぐ下まで押し切る。途中で止まると音がつまる。</li></ul>
+      <h4>姿勢</h4>
+      <ul><li>背すじをのばして、肩とひじの力をぬく。</li><li>座るときは椅子に浅くかけ、足の裏を床につける。</li><li>ベルはまっすぐ前か、少し下向き。楽譜は目の高さに置き、首を曲げない。</li></ul>
+    </article>
+
+    <article class="how" id="k-breath">
+      <h3>呼吸</h3>
+      <ul><li>口の両はし（口角）から、すばやくたっぷり吸う。肩は上げない。</li><li>おなか・わき腹・背中がふくらむ感じがあれば OK（腹式呼吸）。</li><li>吐くときは「たくさん」より「速い」息。遠くのろうそくを吹き消すように、まっすぐ前へ。</li><li>音をのばしている間は、息のスピードを一定に保つ。最後まで弱めない。</li></ul>
+      <p class="tip">練習：メトロノーム60で、4拍で吸って8拍で「スー」と一定に吐く。慣れたら吐く拍を12・16と増やします。</p>
+    </article>
+
+    <article class="how" id="k-emb">
+      <h3>口の形（アンブシュア）とバズィング</h3>
+      <h4>口の形</h4>
+      <ul><li>「ム」と言うときのように、上下の唇を軽く合わせる。</li><li>口角はしっかり、唇の真ん中はやわらかく。頬はふくらませない。</li><li>マウスピースは唇の真ん中あたりに当てる。上下の位置は人によってちがう（上唇が少し多めの人が多い）。鏡で見て、毎回同じ位置にする。</li><li>押しつけすぎない。高い音を押しつけで出すと、唇がすぐ疲れて痛くなる。</li></ul>
+      <h4>バズィング（唇の振動の練習）</h4>
+      <ol><li>唇だけで「ブー」とふるわせる（馬のいななきの「ブルル」ではなく、まっすぐな「ブー」）。</li><li>マウスピースだけを当てて「ブー」と鳴らす。</li><li>マウスピースのまま、サイレンのように音を上げ下げする。</li></ol>
+      <p class="tip">毎日、吹きはじめに1〜3分。唇がふるえる感じがつかめると、楽器でも音がすぐ出ます。</p>
+    </article>
+
+    <article class="how" id="k-tongue">
+      <h3>タンギング（音の出しはじめ）</h3>
+      <ul><li>舌の先を、上の前歯の裏（歯ぐきとの境目あたり）に軽くつける。</li><li>「トゥ」と言うように舌を離した瞬間に、息が流れて音が出る。</li><li>舌は息のスタートの合図だけ。音と音の間も、息は止めずに流し続ける。</li><li>やわらかく出したいときは「ドゥ」。</li><li>スラー（音符をつなぐ弧線）の中は、最初の音だけタンギングして、あとは舌を使わずにつなぐ。</li></ul>
+      <p class="tip">練習：同じ音で「トゥ・トゥ・トゥ・トゥ」を4分音符で。そろったら8分音符に。音の長さと大きさがそろうように。</p>
+    </article>
+
+    <article class="how" id="k-pitch">
+      <h3>音の高さのしくみ</h3>
+      <h4>ピストンを押すと、音が下がる</h4>
+      <p>押すと管が長くなって、音が下がります。</p>
+      <table class="vt"><tbody>
+        <tr><td>2</td><td>半音下がる</td></tr>
+        <tr><td>1</td><td>1音（全音）下がる</td></tr>
+        <tr><td>1・2</td><td>1音半下がる（3でも同じ）</td></tr>
+        <tr><td>2・3</td><td>2音下がる</td></tr>
+        <tr><td>1・3</td><td>2音半下がる</td></tr>
+        <tr><td>1・2・3</td><td>3音下がる</td></tr>
+      </tbody></table>
+      <h4>同じ指で何個も音が出る</h4>
+      <p>どれも押さないままでも、唇の締め方と息のスピードで次の音が出ます（倍音）。上の音ほど唇を締め、息を速くします。</p>
+      <div class="series"><button data-m="60">ド C4</button><button data-m="67">ソ G4</button><button data-m="72">ド C5</button><button data-m="76">ミ E5</button><button data-m="79">ソ G5</button><button data-m="84">ド C6</button></div>
+      <p>だから運指が合っていても、唇がちがう段にいると別の音になります。クイズの「音を聞く」で、高さも耳で覚えましょう。</p>
+      <h4>音程が高めになる音</h4>
+      <p>低いレ（1・3）とド♯（1・2・3）は、音が高めになりやすい音です。第3抜差管（リング）を少し抜いて下げます。</p>
+      <div class="series"><button data-m="62">レ D4（1・3）</button><button data-m="61">ド♯ C♯4（1・2・3）</button></div>
+    </article>
+
+    <article class="how" id="k-trans">
+      <h3>楽譜の音と実際の音</h3>
+      <ul><li>B♭トランペットは、楽譜の「ド」を吹くと、ピアノの「シ♭」が鳴ります（全音＝1音低い）。このページの音名は、すべて楽譜どおりの名前です。</li><li>ピアノの楽譜をそのまま吹くと、1音低く聞こえます。ピアノと同じ音にするには、楽譜より1音上を吹きます（ピアノのド＝トランペットのレ）。</li><li>トランペット用の楽譜は、はじめから1音上に書いてあるので、そのまま吹けば合います。</li></ul>
+      <h4>チューニング（音程合わせ）</h4>
+      <ul><li>吹奏楽では、実音のシ♭（トランペットの楽譜では第3間のド）で合わせることが多い。</li><li>チューナーより高いときは主管抜差管を抜き、低いときは差しこむ。</li><li>楽器が冷えていると音が低めになる。少し吹いて温めてから合わせる。</li></ul>
+      <div class="series"><button data-m="72">楽譜のド C5（実音 B♭）</button></div>
+    </article>
+
+    <article class="how" id="k-practice">
+      <h3>練習メニュー（1回20〜30分の例）</h3>
+      <table class="vt"><tbody>
+        <tr><td class="w">準備 3分</td><td>バズィング。唇だけ→マウスピースだけで「ブー」。</td></tr>
+        <tr><td class="w">ロングトーン 5分</td><td>ソ（開放）など出しやすい音を、メトロノーム60で4〜8拍。同じ大きさ・同じ高さでまっすぐ。</td></tr>
+        <tr><td class="w">リップスラー 5分</td><td>指を変えずに、唇と息だけで ド→ソ→ド（開放）、シ→ファ♯→シ（2）と上下する。</td></tr>
+        <tr><td class="w">タンギング 3分</td><td>同じ音で「トゥトゥトゥトゥ」。4分音符→8分音符。</td></tr>
+        <tr><td class="w">音階・曲 10分</td><td>運指表とクイズで指を確かめ、「楽譜」タブでゆっくり鳴らしながら一緒に吹く。</td></tr>
+      </tbody></table>
+      <p class="tip">吹いた時間と同じくらい休むのがコツ。唇が疲れたら、その日はおしまい。長い時間を週1回より、短くても毎日のほうが上達します。</p>
+      <h4>めあての音域</h4>
+      <ul><li>はじめ：ド C4 〜 ド C5（五線の中）</li><li>慣れてきたら：〜 ソ G5</li><li>高い音は、押しつけずに息のスピードで少しずつ広げる。</li></ul>
+    </article>
+
+    <article class="how" id="k-care">
+      <h3>お手入れ</h3>
+      <h4>吹いたあと毎回</h4>
+      <ul><li>ウォーターキーを押して、楽器を回しながら水を出す。</li><li>マウスピースを外して水で洗う。マウスピースを付けたままケースにしまわない。</li><li>指紋や汗を、やわらかいクロスでふく。</li></ul>
+      <h4>ときどき</h4>
+      <ul><li>ピストンの動きが重くなったら、ピストンオイル。ピストンを途中まで抜いて数滴たらし、戻す。</li><li>戻すときは番号（1・2・3）を合わせ、カチッと止まるまで回して向きを合わせる。向きがちがうと息が通らない。</li><li>抜差管が固くなったら、スライドグリス（ピストンには塗らない）。</li></ul>
+      <h4>月に1回くらい</h4>
+      <ul><li>ぬるま湯と中性洗剤で丸洗い。熱いお湯は表面の塗装をいためるので使わない。</li><li>管の中は専用のブラシ（スネーク）で。ピストンのフェルトは濡らさない。</li><li>よく乾かしてから、オイルとグリスを付け直す。</li></ul>
+      <p class="tip">マウスピースが抜けなくなったら、ペンチなどで引っぱらず楽器店へ（専用の道具で外せます）。持ち運びは必ずケースに入れます。ぶつけるとピストンが動かなくなることがあります。</p>
+    </article>
+
+    <article class="how" id="k-qa">
+      <h3>よくある悩み</h3>
+      <dl class="qa">
+        <dt>音が出ない・スカスカする</dt><dd>唇が開きすぎています。「ム」の口で軽く閉じ、マウスピースだけで「ブー」と鳴るか確かめます。</dd>
+        <dt>高い音が出ない</dt><dd>押しつけず、息のスピードを上げます。口の中を「イー」「ティー」のように少しせまくすると出やすくなります。リップスラーで少しずつ広げます。</dd>
+        <dt>唇が痛い・すぐ疲れる</dt><dd>押しつけすぎのことが多いです。休みを多めにとり、痛いときは吹きません。</dd>
+        <dt>指は合っているのに、ちがう音が出る</dt><dd>唇の締め方がちがう段（倍音）に行っています。吹く前に、出したい音の高さを頭の中で鳴らします。クイズの「音を聞く」が役に立ちます。</dd>
+        <dt>音がつまる・こもる</dt><dd>ピストンを押し切っていないか、管に水がたまっています。ウォーターキーで水を出します。</dd>
+        <dt>ピストンが重い・戻らない</dt><dd>オイル切れか、ピストンの番号・向きのまちがいです。いったん抜いて、オイルを付けて差し直します。</dd>
+      </dl>
+    </article>
+
+    <article class="how" id="k-sign">
+      <h3>楽譜の記号</h3>
+      <table class="vt"><tbody>
+        <tr><td>♯ ♭ ♮</td><td>シャープ（半音上げる）・フラット（半音下げる）・ナチュラル（もとに戻す）。その小節の終わりまで続く。</td></tr>
+        <tr><td>調号</td><td>段のはじめに並ぶ♯・♭。曲の最後まで、その音全部にかかる。</td></tr>
+        <tr><td>p mp mf f</td><td>ピアノ（弱く）・メゾピアノ（少し弱く）・メゾフォルテ（少し強く）・フォルテ（強く）。</td></tr>
+        <tr><td>&lt; &gt;</td><td>クレッシェンド（だんだん強く）・デクレッシェンド（だんだん弱く）。</td></tr>
+        <tr><td>スラー</td><td>ちがう高さの音をつなぐ弧線。最初の音だけタンギングする。</td></tr>
+        <tr><td>タイ</td><td>同じ高さの音をつなぐ弧線。1つの長い音として吹く。</td></tr>
+        <tr><td>・（点）</td><td>スタッカート。短く切る。</td></tr>
+        <tr><td>－（線）</td><td>テヌート。音の長さをたっぷり保つ。</td></tr>
+        <tr><td>&gt;（音符の上）</td><td>アクセント。その音を目立たせる。</td></tr>
+        <tr><td>𝄐</td><td>フェルマータ。ほどよくのばす。</td></tr>
+        <tr><td>𝄆 𝄇</td><td>くり返し記号。この間をもう一度吹く。</td></tr>
+      </tbody></table>
+    </article>
   </section>
 </div>
 
@@ -680,6 +811,9 @@ const route=()=>{const v=VIEWS.includes(location.hash.slice(1))?location.hash.sl
   document.querySelectorAll('[data-view]').forEach(el=>el.hidden=el.dataset.view!==v);
   document.querySelectorAll('[data-tab]').forEach(a=>a.dataset.tab===v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))};
 window.addEventListener('hashchange',()=>{route();window.scrollTo(0,0)});route();
+// 知識：目次で飛ぶ・♪で鳴らす
+$('ktoc').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)$(b.dataset.go).scrollIntoView({behavior:'smooth',block:'start'})});
+document.querySelector('[data-view="how"]').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b)play(+b.dataset.m)});
 
 score();renderChart();setLv(S.lv);
 document.fonts?.ready?.then(()=>cur&&drawStaff(cur.s));
