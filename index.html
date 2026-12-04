@@ -232,6 +232,7 @@ details[open]>summary::before{content:'▾'}
     <div class="sh">
       <div class="now">
         <div class="top"><span class="score"><b id="shTitle">見本：きらきら星</b></span><span class="score"><b id="shPos">1</b> / <b id="shLen">0</b></span></div>
+        <div class="row" id="pieceRow" hidden><select class="fld" id="piece" aria-label="曲" style="flex:1;min-width:0"></select><button class="pill" id="pieceDel">この曲を消す</button></div>
         <svg id="nowStaff" viewBox="0 0 320 210" aria-hidden="true"></svg>
         <div class="nowrow"><b id="nowName"></b><span class="dots bigdots" id="nowDots"></span><span class="fgt" id="nowFg"></span></div>
         <div class="pctl">
@@ -244,9 +245,9 @@ details[open]>summary::before{content:'▾'}
       </div>
       <div class="load">
         <div class="box">
-          <h3>写真から読む（Gemini）</h3>
-          <p class="hint">紙の楽譜をスマホで撮るか、画像を選びます。1段のメロディがいちばん正確です。読み間違いは下の「文字で直す」で直せます。</p>
-          <div class="row"><label class="pill" for="img">写真を選ぶ・撮る</label><input class="vh" type="file" id="img" accept="image/*">
+          <h3>写真・PDF から読む（Gemini）</h3>
+          <p class="hint">紙の楽譜をスマホで撮るか、画像か PDF を選びます。PDF に曲がいくつも入っていても、全部読んで上の「曲」で選べるようにします（10ページくらいまで・14MBまで）。1段のメロディがいちばん正確です。読み間違いは下の「文字で直す」で直せます。</p>
+          <div class="row"><label class="pill" for="img">写真・PDF を選ぶ</label><input class="vh" type="file" id="img" accept="image/*,application/pdf,.pdf">
             <select class="fld" id="model" aria-label="読み方"><option value="gemini-3.5-flash">ふつう（速い）</option><option value="gemini-pro-latest">ていねい（遅い・少し高い）</option></select></div>
           <p class="stt" id="imgSt"></p>
           <details id="keyBox"><summary>Gemini のキー</summary>
@@ -467,7 +468,16 @@ const parseText=t=>{const out=[],bad=[];
     const a=r[2]||'',alt=a==='##'?2:a==='bb'?-2:/#|♯/.test(a)?1:/b|♭/.test(a)?-1:0;
     out.push(mkN(r[1].toUpperCase(),alt,+r[3],r[4]?+r[4]:1))}
   return{out,bad}};
-const shSave=()=>{try{localStorage.setItem(SH,JSON.stringify({title,text:toText(seq)}))}catch(e){}};
+const LB='tp-lib';let lib=[],li=0;
+const libSave=()=>{try{localStorage.setItem(LB,JSON.stringify({lib,li}))}catch(e){}};
+const shSave=()=>{try{localStorage.setItem(SH,JSON.stringify({title,text:toText(seq)}))}catch(e){}
+  if(lib[li]){lib[li].title=title;lib[li].text=toText(seq);libSave()}};
+const pieceUI=()=>{$('pieceRow').hidden=lib.length<2;
+  $('piece').innerHTML=lib.map((x,i)=>`<option value="${i}">${i+1}. ${(x.title||'（題名なし）').replace(/[<>&"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'})[c])}</option>`).join('');$('piece').value=li};
+const openPiece=i=>{li=Math.max(0,Math.min(i,lib.length-1));const x=lib[li];if(!x)return;pStop();
+  if(x.tempo>=30&&x.tempo<=240)$('pBpm').value=Math.round(x.tempo);setSeq(parseText(x.text).out,x.title);pieceUI();libSave()};
+// 新しく読み込んだ曲（1曲だけのときは一覧を置きかえ、PDF などで何曲もあるときは一覧ごと置きかえ）
+const setLib=ps=>{lib=ps;li=0;openPiece(0)};
 const restStaff=()=>{let h='';for(let i=0;i<5;i++)h+=`<line x1="8" x2="312" y1="${BOT-i*GAP}" y2="${BOT-i*GAP}" stroke="var(--staff)" stroke-width="1.6"/>`;
   h+=`<text x="14" y="${BOT-GAP}" font-family="'Noto Music',serif" font-size="${GAP*4.6}" fill="var(--staff)" dy="${GAP*0.95}">𝄞</text>`;
   h+=`<text x="196" y="${BOT-2*GAP}" font-family="'Noto Music',serif" font-size="56" fill="var(--staff)" text-anchor="middle" dominant-baseline="central">𝄽</text>`;return h};
@@ -508,6 +518,8 @@ const pStart=from=>{try{
     if(k>=0&&k!==shown){shown=k;renderNow(k)}pl.raf=requestAnimationFrame(step)};
   pl.raf=requestAnimationFrame(step);
 }catch(e){pStop()}};
+$('piece').addEventListener('change',e=>openPiece(+e.target.value));
+$('pieceDel').addEventListener('click',()=>{if(lib.length<2||!confirm('「'+(lib[li].title||'この曲')+'」を一覧から消しますか'))return;lib.splice(li,1);openPiece(Math.min(li,lib.length-1))});
 $('pPlay').addEventListener('click',()=>pl.on?pStop():pStart(pos>=seq.length-1?0:pos));
 $('chips').addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;const i=+c.dataset.i;
   if(pl.on)pStart(i);else{renderNow(i);if(seq[i].m!==null)play(seq[i].m)}});
@@ -537,7 +549,7 @@ const parseXML=txt=>{const doc=new DOMParser().parseFromString(txt,'application/
   return{out,tt}};
 $('xml').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;const st=$('xmlSt');
   try{const {out,tt}=parseXML(await f.text());if(!out.length)throw new Error('音符が見つかりません');
-    pStop();setSeq(out,tt||f.name.replace(/\.[^.]+$/,''));st.className='stt';st.textContent=out.length+'個の音符を読みました。'}
+    setLib([{title:tt||f.name.replace(/\.[^.]+$/,''),text:toText(out)}]);st.className='stt';st.textContent=out.length+'個の音符を読みました。'}
   catch(err){st.className='stt err';st.textContent=String(err.message||err)}
   e.target.value=''});
 // Gemini で写真を読む（キーはこの端末の localStorage だけに置く）
@@ -551,24 +563,29 @@ const toB64=async f=>{
     c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(bm,0,0,c.width,c.height);
     return{mime:'image/jpeg',data:c.toDataURL('image/jpeg',.9).split(',')[1]}}
   catch(e){const u=await new Promise((ok,ng)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=ng;r.readAsDataURL(f)});return{mime:f.type||'image/jpeg',data:String(u).split(',')[1]}}};
-const PROMPT=`This image is sheet music, most likely a B-flat trumpet part in treble clef. Read the melody of the TOP staff only, from left to right and line by line, exactly as written (written pitch; do not transpose).
+const PROMPT=`This file is sheet music (a photo, or a PDF that may have many pages), most likely B-flat trumpet parts in treble clef. It may contain several pieces or numbered exercises: return each one as a separate item of "pieces", in the order they appear, and continue a piece across pages until the next title or number starts. If there is only one piece, return one item.
+For each piece read the melody of the TOP staff only (if a system has several staves, use only the top one), from left to right and system by system, exactly as written (written pitch; do not transpose). Play repeats only once, as written.
 Apply the key signature, and accidentals that carry through the rest of the bar. For every note give: step (A-G), alter (-1 flat, 0 natural, 1 sharp, after key signature and accidentals), octave (scientific pitch notation; the C below the treble staff is C4; the bottom line of the treble staff is E4), beats (quarter=1, eighth=0.5, sixteenth=0.25, half=2, whole=4, dotted values multiply by 1.5).
-Rests use step "R". Merge tied notes into one note. Ignore lyrics, chord symbols, fingerings and dynamics. If a tempo marking (quarter = number) is printed, give it as tempo. Give the title if printed.`;
+Rests use step "R". Merge tied notes into one note. Ignore lyrics, chord symbols, fingerings and dynamics. If a tempo marking (quarter = number) is printed, give it as tempo. Give the title (or exercise number) of each piece if printed.`;
 const FALLBACK=['gemini-3.5-flash','gemini-flash-latest','gemini-3.8-flash'];
-const SCHEMA={type:'OBJECT',properties:{title:{type:'STRING'},tempo:{type:'NUMBER'},notes:{type:'ARRAY',items:{type:'OBJECT',properties:{step:{type:'STRING',enum:['A','B','C','D','E','F','G','R']},alter:{type:'INTEGER'},octave:{type:'INTEGER'},beats:{type:'NUMBER'}},required:['step','beats']}}},required:['notes']};
+const PIECE={type:'OBJECT',properties:{title:{type:'STRING'},tempo:{type:'NUMBER'},notes:{type:'ARRAY',items:{type:'OBJECT',properties:{step:{type:'STRING',enum:['A','B','C','D','E','F','G','R']},alter:{type:'INTEGER'},octave:{type:'INTEGER'},beats:{type:'NUMBER'}},required:['step','beats']}}},required:['notes']};
+const SCHEMA={type:'OBJECT',properties:{pieces:{type:'ARRAY',items:PIECE}},required:['pieces']};
 $('img').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const st=$('imgSt');
   const key=getKey();if(!key){st.className='stt err';st.textContent='先に「Gemini のキー」を入れて保存してください。';$('keyBox').open=true;return}
-  st.className='stt';st.textContent='読んでいます…（10〜40秒）';
-  try{const im=await toB64(f);
-    const body=JSON.stringify({contents:[{parts:[{text:PROMPT},{inline_data:{mime_type:im.mime,data:im.data}}]}],generationConfig:{responseMimeType:'application/json',responseSchema:SCHEMA,temperature:0}});
+  const isPdf=f.type==='application/pdf'||/\.pdf$/i.test(f.name);
+  if(isPdf&&f.size>14*1024*1024){st.className='stt err';st.textContent='PDF が大きすぎます（14MBまで）。ページを分けてください。';return}
+  st.className='stt';st.textContent=isPdf?'PDF を読んでいます…（ページが多いと1〜3分）':'読んでいます…（10〜40秒）';
+  try{const im=isPdf?{mime:'application/pdf',data:String(await new Promise((ok,ng)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=ng;r.readAsDataURL(f)})).split(',')[1]}:await toB64(f);
+    const wait=isPdf?180000:60000;
+    const body=JSON.stringify({contents:[{parts:[{text:PROMPT},{inline_data:{mime_type:im.mime,data:im.data}}]}],generationConfig:{responseMimeType:'application/json',responseSchema:SCHEMA,temperature:0,maxOutputTokens:65536}});
     // 混んでいて断られたら（503・429・500）、次のモデルで読み直す
     const sel=$('model').value,chain=[sel,...FALLBACK.filter(x=>x!==sel)];
     let d=null,lastErr='';
     for(const [n,mdl] of chain.entries()){
       if(n)st.textContent=`混んでいるので、別の読み方（${mdl}）で読み直しています…`;
-      const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),60000);
+      const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),wait);
       let r;try{r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${mdl}:generateContent`,{method:'POST',headers:{'content-type':'application/json','x-goog-api-key':key},body,signal:ctl.signal})}
-      catch(fe){clearTimeout(tm);lastErr=fe.name==='AbortError'?'60秒待っても返事がありませんでした（混雑）':String(fe.message||fe);continue}
+      catch(fe){clearTimeout(tm);lastErr=fe.name==='AbortError'?(wait/1000)+'秒待っても返事がありませんでした（混雑）':String(fe.message||fe);continue}
       clearTimeout(tm);
       const j0=await r.json().catch(()=>({}));
       if(r.ok){d=j0;break}
@@ -576,16 +593,20 @@ $('img').addEventListener('change',async e=>{const f=e.target.files[0];e.target.
       if(![429,500,503].includes(r.status))break}
     if(!d)throw new Error(lastErr);
     const txt=(d.candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join('');const j=JSON.parse(txt);
-    const out=(j.notes||[]).map(n=>n.step==='R'?mkR(+n.beats||1):(n.octave==null?null:mkN(n.step,Math.max(-2,Math.min(2,n.alter|0)),n.octave|0,+n.beats||1))).filter(Boolean);
-    if(!out.length)throw new Error('音符を読み取れませんでした。明るく、まっすぐ撮り直してください。');
-    pStop();setSeq(out,j.title||'写真の楽譜');if(j.tempo>=30&&j.tempo<=240)$('pBpm').value=Math.round(j.tempo);
-    st.className='stt';st.textContent=out.length+'個の音符を読みました。まちがいは「文字で直す」で直せます。'}
+    const toQ=ns=>(ns||[]).map(n=>n.step==='R'?mkR(+n.beats||1):(n.octave==null?null:mkN(n.step,Math.max(-2,Math.min(2,n.alter|0)),n.octave|0,+n.beats||1))).filter(Boolean);
+    const base=isPdf?f.name.replace(/\.[^.]+$/,''):'写真の楽譜';
+    const ps=(j.pieces||(j.notes?[j]:[])).map((p,i,a)=>({title:p.title||(a.length>1?base+' '+(i+1):base),tempo:p.tempo,q:toQ(p.notes)})).filter(p=>p.q.length);
+    if(!ps.length)throw new Error(isPdf?'音符を読み取れませんでした。楽譜の PDF か確かめてください。':'音符を読み取れませんでした。明るく、まっすぐ撮り直してください。');
+    setLib(ps.map(p=>({title:p.title,tempo:p.tempo,text:toText(p.q)})));
+    const cut=d.candidates?.[0]?.finishReason==='MAX_TOKENS'?'（長すぎて最後のほうは切れました。PDF を分けて読んでください）':'';
+    st.className='stt';st.textContent=(ps.length>1?ps.length+'曲（'+ps.reduce((a,p)=>a+p.q.length,0)+'個の音符）を読みました。上の「曲」で選べます。':ps[0].q.length+'個の音符を読みました。')+'まちがいは「文字で直す」で直せます。'+cut}
   catch(err){st.className='stt err';st.textContent='読めませんでした：'+String(err.message||err)}});
 // はじめの状態
 $('pBpm').value=S.met.bpm;keyUI();
-{let sv=null;try{sv=JSON.parse(localStorage.getItem(SH)||'null')}catch(e){}
- const q=sv&&sv.text?parseText(sv.text).out:[];
- if(q.length)setSeq(q,sv.title);else setSeq(parseText(SAMPLE).out,'見本：きらきら星')}
+{let lb=null,sv=null;try{lb=JSON.parse(localStorage.getItem(LB)||'null');sv=JSON.parse(localStorage.getItem(SH)||'null')}catch(e){}
+ if(lb&&Array.isArray(lb.lib)&&lb.lib.length){lib=lb.lib;openPiece(lb.li|0)}
+ else{const q=sv&&sv.text?parseText(sv.text).out:[];
+  lib=[q.length?{title:sv.title,text:sv.text}:{title:'見本：きらきら星',text:SAMPLE}];openPiece(0)}}
 
 // タブ（URLの #quiz #chart #sheet #metro #how で切り替え）
 const VIEWS=['quiz','chart','sheet','metro','how'];
