@@ -89,23 +89,23 @@ button:focus-visible{outline:3px solid var(--pur);outline-offset:2px}
 .tap{flex:1}
 @media(max-width:820px){.met{grid-template-columns:minmax(0,1fr)}}
 .how{max-width:760px}
-.sh{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(14px,2.5vw,28px);align-items:start}
-.now{background:var(--card);border:2px solid var(--line);border-radius:24px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
-.now svg{width:100%;height:min(220px,26svh)}
-.nowrow{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap}
-.nowrow b{font-size:clamp(36px,6vw,48px);font-weight:900;line-height:1;white-space:nowrap}
-.nowrow .fgt{font-size:clamp(20px,3.4vw,26px);font-weight:900}
-.bigdots i{width:26px;height:26px;border-width:3px}
-.pctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.pctl .mgo{flex:0 0 auto;min-width:7em;padding:0 18px}
-.chips{position:relative;display:flex;flex-wrap:wrap;gap:6px;max-height:200px;overflow:auto;padding:2px}
-.chip{font:inherit;font-size:16px;font-weight:700;min-height:42px;min-width:44px;padding:0 10px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;white-space:nowrap}
-.chip small{font-size:13px;color:var(--sub);margin-left:2px}
-.chip.on{border-color:var(--pur);background:var(--pur);color:light-dark(#fff,#1a1030)}
-.chip.on small{color:inherit}
-.chip.rest{color:var(--sub)}
-.chip.out{border-style:dashed}
-.load{display:flex;flex-direction:column;gap:12px}
+.shead{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-bottom:6px}
+.shead h2{margin:0;flex:1 1 12em}
+.pbar{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;padding:8px 0}
+.pbar .mgo{flex:0 0 auto;min-width:6.5em;padding:0 18px;min-height:52px}
+.pbar #nowName{font-size:clamp(28px,5vw,40px);font-weight:900;line-height:1;white-space:nowrap;min-width:2em}
+.pbar .fgt{font-size:clamp(16px,2.6vw,20px);font-weight:900}
+.pbar .pos{margin-left:auto;color:var(--sub);font-size:15px;white-space:nowrap}
+.pctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.sco{display:flex;flex-direction:column;gap:2px;background:var(--card);border:2px solid var(--line);border-radius:20px;padding:10px 8px}
+.sco svg{display:block;max-width:100%;height:auto;color:var(--staff);overflow:visible}
+#pieceRow[hidden]{display:none}
+.nt{cursor:pointer}
+.nt .hl{fill:var(--pur);opacity:0}
+.nt.on{color:var(--pur)}
+.nt.on .hl{opacity:.16}
+.nt.out .nm{fill:var(--sub)}
+.load{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px;align-items:start}
 .box{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:14px 16px}
 .box h3{font-size:18px;margin:0 0 6px}
 .box .hint{margin-bottom:10px}
@@ -121,7 +121,6 @@ details[open]>summary::before{content:'▾'}
 .stt.err{color:var(--bad);font-weight:700}
 .ck{display:inline-flex;align-items:center;gap:6px;min-height:44px;font-size:15px}
 .ck input[type=checkbox]{width:20px;height:20px;accent-color:var(--brass)}
-@media(max-width:820px){.sh{grid-template-columns:minmax(0,1fr)}}
 .hint{color:var(--sub);font-size:15px;margin:0 0 12px}
 .chart{display:grid;grid-template-columns:repeat(auto-fill,minmax(8.4em,1fr));gap:8px}
 .mini{display:block;width:100%;height:116px;margin:2px 0}
@@ -161,6 +160,7 @@ details[open]>summary::before{content:'▾'}
     <a href="#quiz" data-tab="quiz">クイズ</a>
     <a href="#chart" data-tab="chart">運指表</a>
     <a href="#sheet" data-tab="sheet">楽譜</a>
+    <a href="#load" data-tab="load">読み込み</a>
     <a href="#metro" data-tab="metro">メトロノーム</a>
     <a href="#how" data-tab="how">しくみ</a>
   </nav>
@@ -227,26 +227,31 @@ details[open]>summary::before{content:'▾'}
     <p class="foot">標準の運指です（ほかの指使いもあります）。成績はこの端末のブラウザにだけ保存されます。 <button class="reset" id="reset">成績を消す</button></p>
   </section>
   <section data-view="sheet" hidden>
-    <h2>楽譜を鳴らす</h2>
-    <p class="hint">楽譜の写真か MusicXML を読み込むと、運指を見ながら鳴らせます。下の音符をタップすると、そこから再生します。</p>
-    <div class="sh">
-      <div class="now">
-        <div class="top"><span class="score"><b id="shTitle">見本：きらきら星</b></span><span class="score"><b id="shPos">1</b> / <b id="shLen">0</b></span></div>
-        <div class="row" id="pieceRow" hidden><select class="fld" id="piece" aria-label="曲" style="flex:1;min-width:0"></select><button class="pill" id="pieceDel">この曲を消す</button></div>
-        <svg id="nowStaff" viewBox="0 0 320 210" aria-hidden="true"></svg>
-        <div class="nowrow"><b id="nowName"></b><span class="dots bigdots" id="nowDots"></span><span class="fgt" id="nowFg"></span></div>
-        <div class="pctl">
-          <button class="mgo" id="pPlay" aria-pressed="false">再生</button>
-          <select class="fld" id="pSpeed" aria-label="速さ"><option value="0.5">半分の速さ</option><option value="0.75">少しゆっくり</option><option value="1" selected>そのまま</option></select>
-          <label class="ck">♩=<input class="fld" type="number" id="pBpm" min="30" max="240" value="80" style="width:5.2em"></label>
-          <label class="ck"><input type="checkbox" id="pCount" checked>カウント</label>
-        </div>
-        <div class="chips" id="chips"></div>
-      </div>
-      <div class="load">
+    <div class="shead"><h2 id="shTitle">見本：きらきら星</h2>
+      <span class="row" id="pieceRow" hidden style="margin:0"><select class="fld" id="piece" aria-label="曲" style="max-width:62vw"></select><button class="pill" id="pieceDel">この曲を消す</button></span></div>
+    <p class="stt" id="shMsg" style="margin:0"></p>
+    <div class="pbar" id="pbar">
+      <button class="mgo" id="pPlay" aria-pressed="false">再生</button>
+      <b id="nowName"></b><span class="dots" id="nowDots"></span><span class="fgt" id="nowFg"></span>
+      <span class="pos"><b id="shPos">1</b> / <b id="shLen">0</b></span>
+    </div>
+    <div class="pctl">
+      <select class="fld" id="pSpeed" aria-label="速さ"><option value="0.5">半分の速さ</option><option value="0.75">少しゆっくり</option><option value="1" selected>そのまま</option></select>
+      <label class="ck">♩=<input class="fld" type="number" id="pBpm" min="30" max="240" value="80" style="width:5.2em"></label>
+      <select class="fld" id="pBar" aria-label="拍子"><option value="4">4拍子</option><option value="3">3拍子</option><option value="2">2拍子</option><option value="6">6拍子</option><option value="0">小節線なし</option></select>
+      <label class="ck"><input type="checkbox" id="pCount" checked>カウント</label>
+      <label class="ck"><input type="checkbox" id="pLbl" checked>音名と指</label>
+    </div>
+    <div class="sco" id="sco"></div>
+    <p class="hint" style="margin-top:10px">音符をタップすると音が鳴ります。再生中なら、その音から鳴らし直します。楽譜を入れかえるときは「読み込み」タブへ。</p>
+  </section>
+  <section data-view="load" hidden>
+    <h2>楽譜を読み込む</h2>
+    <p class="hint">読み込んだ楽譜は「楽譜」タブで、五線と運指を見ながら鳴らせます。</p>
+    <div class="load">
         <div class="box">
           <h3>写真・PDF から読む（Gemini）</h3>
-          <p class="hint">紙の楽譜をスマホで撮るか、画像か PDF を選びます。PDF に曲がいくつも入っていても、全部読んで上の「曲」で選べるようにします（10ページくらいまで・14MBまで）。1段のメロディがいちばん正確です。読み間違いは下の「文字で直す」で直せます。</p>
+          <p class="hint">紙の楽譜をスマホで撮るか、画像か PDF を選びます。PDF に曲がいくつも入っていても、全部読んで「楽譜」タブの曲の欄で選べるようにします（10ページくらいまで・14MBまで）。1段のメロディがいちばん正確です。読み間違いは下の「文字で直す」で直せます。</p>
           <div class="row"><label class="pill" for="img">写真・PDF を選ぶ</label><input class="vh" type="file" id="img" accept="image/*,application/pdf,.pdf">
             <select class="fld" id="model" aria-label="読み方"><option value="gemini-3.5-flash">ふつう（速い）</option><option value="gemini-pro-latest">ていねい（遅い・少し高い）</option></select></div>
           <p class="stt" id="imgSt"></p>
@@ -268,7 +273,6 @@ details[open]>summary::before{content:'▾'}
           <div class="row"><button class="pill" id="txtApply">反映する</button></div>
           <p class="stt" id="txtSt"></p>
         </div>
-      </div>
     </div>
   </section>
   <section class="how" data-view="how" hidden>
@@ -475,26 +479,82 @@ const shSave=()=>{try{localStorage.setItem(SH,JSON.stringify({title,text:toText(
 const pieceUI=()=>{$('pieceRow').hidden=lib.length<2;
   $('piece').innerHTML=lib.map((x,i)=>`<option value="${i}">${i+1}. ${(x.title||'（題名なし）').replace(/[<>&"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'})[c])}</option>`).join('');$('piece').value=li};
 const openPiece=i=>{li=Math.max(0,Math.min(i,lib.length-1));const x=lib[li];if(!x)return;pStop();
-  if(x.tempo>=30&&x.tempo<=240)$('pBpm').value=Math.round(x.tempo);setSeq(parseText(x.text).out,x.title);pieceUI();libSave()};
+  if(x.tempo>=30&&x.tempo<=240)$('pBpm').value=Math.round(x.tempo);$('pBar').value=[0,2,3,4,6].includes(x.bar)?x.bar:4;setSeq(parseText(x.text).out,x.title);pieceUI();libSave()};
 // 新しく読み込んだ曲（1曲だけのときは一覧を置きかえ、PDF などで何曲もあるときは一覧ごと置きかえ）
 const setLib=ps=>{lib=ps;li=0;openPiece(0)};
-const restStaff=()=>{let h='';for(let i=0;i<5;i++)h+=`<line x1="8" x2="312" y1="${BOT-i*GAP}" y2="${BOT-i*GAP}" stroke="var(--staff)" stroke-width="1.6"/>`;
-  h+=`<text x="14" y="${BOT-GAP}" font-family="'Noto Music',serif" font-size="${GAP*4.6}" fill="var(--staff)" dy="${GAP*0.95}">𝄞</text>`;
-  h+=`<text x="196" y="${BOT-2*GAP}" font-family="'Noto Music',serif" font-size="56" fill="var(--staff)" text-anchor="middle" dominant-baseline="central">𝄽</text>`;return h};
+// 楽譜をまとめて描く（1段ずつの svg。幅に合わせて小節で折り返す）
+const sco=$('sco');let scoW=0;
+const SG=10,STOP=46,SB=STOP+4*SG,syD=d=>SB-(d-30)*SG/2;
+const barBeats=()=>+$('pBar').value;
+const isDot=b=>[.375,.75,1.5,3,6].some(v=>Math.abs(b-v)<1e-3);
+const noteSvg=(x,cx,lbl,ly=SB+46)=>{let h='';const dot=isDot(x.b);
+  if(x.m===null){
+    if(x.b>=4)h+=`<rect x="${cx-6}" y="${SB-3*SG}" width="12" height="${SG/2}" fill="currentColor"/>`;
+    else if(x.b>=2)h+=`<rect x="${cx-6}" y="${SB-2*SG-SG/2}" width="12" height="${SG/2}" fill="currentColor"/>`;
+    else h+=`<text x="${cx}" y="${SB-2*SG}" font-family="'Noto Music',serif" font-size="${SG*3.5}" fill="currentColor" text-anchor="middle" dominant-baseline="central">${x.b>=1?'𝄽':x.b>=.5?'𝄾':'𝄿'}</text>`;
+    if(dot)h+=`<circle cx="${cx+9}" cy="${SB-2.5*SG}" r="1.8" fill="currentColor"/>`;
+    return h}
+  const d=LET.indexOf(x.s.l)+7*x.s.o,y=syD(d),L=yy=>`<line x1="${cx-9}" x2="${cx+9}" y1="${yy}" y2="${yy}" stroke="var(--staff)" stroke-width="1.3"/>`;
+  for(let k=28;k>=d;k-=2)h+=L(syD(k));
+  for(let k=40;k<=d;k+=2)h+=L(syD(k));
+  const open=x.b>=2,up=d<34,sx=up?cx+5.3:cx-5.3,ey=up?y-3.4*SG:y+3.4*SG;
+  h+=open?`<ellipse cx="${cx}" cy="${y}" rx="5.4" ry="3.8" transform="rotate(-20 ${cx} ${y})" fill="none" stroke="currentColor" stroke-width="1.8"/>`
+         :`<ellipse cx="${cx}" cy="${y}" rx="6" ry="4.2" transform="rotate(-20 ${cx} ${y})" fill="currentColor"/>`;
+  if(x.b<4)h+=`<line x1="${sx}" x2="${sx}" y1="${y}" y2="${ey}" stroke="currentColor" stroke-width="1.4"/>`;
+  const fl=x.b<=.375?2:x.b<=.75?1:0;
+  for(let k=0;k<fl;k++)h+=up?`<path d="M${sx} ${ey+k*7}c1 6 8 8 7 15" fill="none" stroke="currentColor" stroke-width="1.8"/>`:`<path d="M${sx} ${ey-k*7}c1 -6 8 -8 7 -15" fill="none" stroke="currentColor" stroke-width="1.8"/>`;
+  if(dot)h+=`<circle cx="${cx+10}" cy="${d%2===0?y-SG/2:y}" r="1.9" fill="currentColor"/>`;
+  if(x.s.a)h+=`<text x="${cx-14}" y="${y}" font-family="'Zen Maru Gothic',sans-serif" font-weight="700" font-size="17" fill="currentColor" text-anchor="middle" dominant-baseline="central">${x.s.a}</text>`;
+  if(lbl){const f=FING[x.m];
+    h+=`<text class="nm" x="${cx}" y="${ly}" font-family="'Zen Maru Gothic',sans-serif" font-weight="900" font-size="14" fill="currentColor" text-anchor="middle" dominant-baseline="central">${jp(x.s)}</text>`;
+    if(f!==undefined)h+=[1,2,3].map(v=>`<circle cx="${cx-8+(v-1)*8}" cy="${ly+16}" r="3.2" fill="${f.includes(String(v))?'currentColor':'none'}" stroke="currentColor" stroke-width="1.2"/>`).join('')}
+  return h};
+const renderScore=()=>{
+  const W=Math.floor(sco.clientWidth-16);if(W<120)return;scoW=sco.clientWidth;
+  const bar=barBeats(),lbl=$('pLbl').checked,BW=10,CL=34,avail=W-CL-4;
+  const ms=[];let cur=[],acc=0;
+  seq.forEach((x,i)=>{const a=x.m!==null&&x.s.a?11:0;cur.push({i,a,w:a+22+16*Math.sqrt(Math.min(x.b,4))});acc+=x.b;
+    if(bar&&acc>=bar-1e-3){acc=0;ms.push(cur);cur=[]}});
+  if(cur.length)ms.push(cur);
+  const lines=[];let ln=[],lw=0;
+  for(const m of ms){const mw=m.reduce((a,n)=>a+n.w,0)+BW;
+    if(ln.length&&lw+mw>avail){lines.push(ln);ln=[];lw=0}
+    if(mw>avail){for(const n of m){if(ln.length&&lw+n.w>avail){lines.push(ln);ln=[];lw=0}ln.push(n);lw+=n.w}}
+    else{ln.push(...m);lw+=mw-BW}
+    ln.push({bar:1,w:BW});lw+=BW}
+  if(ln.length)lines.push(ln);
+  sco.innerHTML=lines.map((ln,li_)=>{const nat=ln.reduce((a,n)=>a+n.w,0),last=li_===lines.length-1,k=last&&nat<avail*.75?1:avail/nat;
+    // 低い音がある段は、音名と指を下へずらす
+    const low=Math.max(SB,...ln.filter(n=>!n.bar&&seq[n.i].m!==null).map(n=>{const z=seq[n.i].s;return syD(LET.indexOf(z.l)+7*z.o)})),ly=Math.max(SB+46,low+22),H=lbl?ly+26:Math.max(SB+44,low+16);
+    let x=CL,h='';
+    for(let q=0;q<5;q++)h+=`<line x1="2" x2="${last&&k===1?x+nat:W-2}" y1="${SB-q*SG}" y2="${SB-q*SG}" stroke="var(--staff)" stroke-width="1.2"/>`;
+    h+=`<text x="4" y="${SB-SG}" dy="${SG*.95}" font-family="'Noto Music',serif" font-size="${SG*4.6}" fill="var(--staff)">𝄞</text>`;
+    ln.forEach((n,j)=>{const w=n.w*k;
+      if(n.bar){const end=last&&j===ln.length-1,bx=j===ln.length-1?(last&&k===1?x+w:W-2):x+w/2;
+        h+=end?`<line x1="${bx-5}" x2="${bx-5}" y1="${SB-4*SG}" y2="${SB}" stroke="var(--staff)" stroke-width="1.2"/><line x1="${bx-1.5}" x2="${bx-1.5}" y1="${SB-4*SG}" y2="${SB}" stroke="var(--staff)" stroke-width="3"/>`
+               :`<line x1="${bx}" x2="${bx}" y1="${SB-4*SG}" y2="${SB}" stroke="var(--staff)" stroke-width="1.2"/>`}
+      else{const z=seq[n.i];
+        h+=`<g class="nt${z.m!==null&&FING[z.m]===undefined?' out':''}" data-i="${n.i}"><rect class="hl" x="${x}" y="4" width="${w}" height="${H-8}" rx="6"/>${noteSvg(z,x+n.a+11+(w-n.w)/3,lbl,ly)}</g>`}
+      x+=w});
+    return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true">${h}</svg>`}).join('')||'<p class="hint">音符がありません。「読み込み」タブで楽譜を入れてください。</p>';
+  const el=sco.querySelector(`.nt[data-i="${pos}"]`);if(el)el.classList.add('on')};
+if(window.ResizeObserver)new ResizeObserver(()=>{if(sco.clientWidth&&sco.clientWidth!==scoW)renderScore()}).observe(sco);
 const renderNow=i=>{
   pos=Math.max(0,Math.min(i,seq.length-1));const x=seq[pos];
   $('shPos').textContent=seq.length?pos+1:0;$('shLen').textContent=seq.length;
-  if(!x){$('nowStaff').innerHTML='';$('nowName').textContent='';$('nowFg').textContent='音符がありません';$('nowDots').innerHTML='';return}
-  if(x.m===null){$('nowStaff').innerHTML=restStaff();$('nowName').textContent='休み';$('nowFg').textContent='';$('nowDots').innerHTML='';}
-  else{const f=FING[x.m];$('nowStaff').innerHTML=notes(x.s,{nx:196,x1:8,x2:312,clef:true});$('nowName').textContent=jp(x.s);
+  if(!x){$('nowName').textContent='';$('nowFg').textContent='';$('nowDots').innerHTML='';return}
+  if(x.m===null){$('nowName').textContent='休み';$('nowFg').textContent='';$('nowDots').innerHTML=''}
+  else{const f=FING[x.m];$('nowName').textContent=jp(x.s);
     $('nowFg').textContent=f===undefined?'この表にない音':fingTxt(f);
     $('nowDots').innerHTML=f===undefined?'':[1,2,3].map(v=>`<i class="${f.includes(String(v))?'p':''}"></i>`).join('')}
-  document.querySelectorAll('.chip.on').forEach(c=>c.classList.remove('on'));
-  const c=$('chips').children[pos];if(c){c.classList.add('on');const bx=$('chips');if(c.offsetTop<bx.scrollTop||c.offsetTop>bx.scrollTop+bx.clientHeight-44)bx.scrollTop=c.offsetTop-6}
+  sco.querySelectorAll('.nt.on').forEach(c=>c.classList.remove('on'));
+  const el=sco.querySelector(`.nt[data-i="${pos}"]`);
+  if(el){el.classList.add('on');
+    if(pl.on){const r=el.closest('svg').getBoundingClientRect(),top=$('pbar').getBoundingClientRect().bottom;
+      if(r.top<top||r.bottom>innerHeight)window.scrollBy({top:r.top-top-8,behavior:'smooth'})}}
 };
 const setSeq=(q,t)=>{seq=q;title=t||'';$('shTitle').textContent=title||'（題名なし）';
-  $('chips').innerHTML=seq.map((x,i)=>x.m===null?`<button class="chip rest" data-i="${i}" aria-label="休み">休</button>`:`<button class="chip${FING[x.m]===undefined?' out':''}" data-i="${i}">${jp(x.s)}<small>${x.s.o}</small></button>`).join('');
-  $('txt').value=toText(seq);renderNow(0);shSave()};
+  $('txt').value=toText(seq);pos=0;renderScore();renderNow(0);shSave()};
 // 再生
 let pl={on:false,out:null,starts:[],end:0,raf:0};
 const voice=(m,t,dur,out)=>{const f=440*2**((m-2-69)/12),o=ac.createOscillator(),o2=ac.createOscillator(),lp=ac.createBiquadFilter(),g=ac.createGain(),g2=ac.createGain();
@@ -510,7 +570,7 @@ const pStart=from=>{try{
   const bpm=Math.max(20,(+$('pBpm').value||80))*(+$('pSpeed').value),spb=60/bpm;
   pl.out=ac.createGain();pl.out.connect(ac.destination);
   let t=ac.currentTime+.1;
-  if($('pCount').checked){for(let k=0;k<S.met.beats;k++){click(t,k===0,pl.out);t+=spb}}
+  if($('pCount').checked){for(let k=0,n=barBeats()||S.met.beats;k<n;k++){click(t,k===0,pl.out);t+=spb}}
   pl.starts=[];for(let i=from;i<seq.length;i++){pl.starts.push([i,t]);if(seq[i].m!==null)voice(seq[i].m,t,seq[i].b*spb,pl.out);t+=seq[i].b*spb}
   pl.end=t;pl.on=true;$('pPlay').setAttribute('aria-pressed','true');$('pPlay').textContent='停止';renderNow(from);
   let shown=-1;const step=()=>{const now=ac.currentTime;if(now>=pl.end){pStop();return}
@@ -519,14 +579,18 @@ const pStart=from=>{try{
   pl.raf=requestAnimationFrame(step);
 }catch(e){pStop()}};
 $('piece').addEventListener('change',e=>openPiece(+e.target.value));
+$('pBar').addEventListener('change',()=>{if(lib[li]){lib[li].bar=barBeats();libSave()}renderScore()});
+$('pLbl').addEventListener('change',renderScore);
+// 読み込みが終わったら楽譜タブへ
+const toSheet=m=>{$('shMsg').textContent=m;location.hash='#sheet'};
 $('pieceDel').addEventListener('click',()=>{if(lib.length<2||!confirm('「'+(lib[li].title||'この曲')+'」を一覧から消しますか'))return;lib.splice(li,1);openPiece(Math.min(li,lib.length-1))});
 $('pPlay').addEventListener('click',()=>pl.on?pStop():pStart(pos>=seq.length-1?0:pos));
-$('chips').addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;const i=+c.dataset.i;
+sco.addEventListener('click',e=>{const c=e.target.closest('.nt');if(!c)return;const i=+c.dataset.i;
   if(pl.on)pStart(i);else{renderNow(i);if(seq[i].m!==null)play(seq[i].m)}});
 // 文字
 $('txtApply').addEventListener('click',()=>{const {out,bad}=parseText($('txt').value);const st=$('txtSt');
   if(bad.length){st.className='stt err';st.textContent='読めない書き方：'+bad.slice(0,5).join(' ');return}
-  pStop();setSeq(out,title);st.className='stt';st.textContent=out.length+'個の音符にしました。'});
+  pStop();setSeq(out,title);st.className='stt';st.textContent=out.length+'個の音符にしました。';toSheet('「'+(title||'この曲')+'」を直しました（'+out.length+'個の音符）。')});
 // MusicXML
 const parseXML=txt=>{const doc=new DOMParser().parseFromString(txt,'application/xml');
   if(doc.querySelector('parsererror'))throw new Error('MusicXML として読めませんでした');
@@ -546,10 +610,12 @@ const parseXML=txt=>{const doc=new DOMParser().parseFromString(txt,'application/
       if(tieStop&&prev&&prev.m===STEP[l]+alt+12*(o+1)){prev.b+=b;continue}
       out.push(mkN(l,alt,o,b))}}
   const tt=doc.querySelector('work-title')?.textContent||doc.querySelector('movement-title')?.textContent||'';
-  return{out,tt}};
+  const tb=part.querySelector('time beats'),tt2=part.querySelector('time beat-type');
+  const bar=tb&&tt2?Math.round(+tb.textContent*4/(+tt2.textContent||4)):4;
+  return{out,tt,bar}};
 $('xml').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;const st=$('xmlSt');
-  try{const {out,tt}=parseXML(await f.text());if(!out.length)throw new Error('音符が見つかりません');
-    setLib([{title:tt||f.name.replace(/\.[^.]+$/,''),text:toText(out)}]);st.className='stt';st.textContent=out.length+'個の音符を読みました。'}
+  try{const {out,tt,bar}=parseXML(await f.text());if(!out.length)throw new Error('音符が見つかりません');
+    setLib([{title:tt||f.name.replace(/\.[^.]+$/,''),bar,text:toText(out)}]);st.className='stt';st.textContent=out.length+'個の音符を読みました。';toSheet(st.textContent)}
   catch(err){st.className='stt err';st.textContent=String(err.message||err)}
   e.target.value=''});
 // Gemini で写真を読む（キーはこの端末の localStorage だけに置く）
@@ -566,9 +632,9 @@ const toB64=async f=>{
 const PROMPT=`This file is sheet music (a photo, or a PDF that may have many pages), most likely B-flat trumpet parts in treble clef. It may contain several pieces or numbered exercises: return each one as a separate item of "pieces", in the order they appear, and continue a piece across pages until the next title or number starts. If there is only one piece, return one item.
 For each piece read the melody of the TOP staff only (if a system has several staves, use only the top one), from left to right and system by system, exactly as written (written pitch; do not transpose). Play repeats only once, as written.
 Apply the key signature, and accidentals that carry through the rest of the bar. For every note give: step (A-G), alter (-1 flat, 0 natural, 1 sharp, after key signature and accidentals), octave (scientific pitch notation; the C below the treble staff is C4; the bottom line of the treble staff is E4), beats (quarter=1, eighth=0.5, sixteenth=0.25, half=2, whole=4, dotted values multiply by 1.5).
-Rests use step "R". Merge tied notes into one note. Ignore lyrics, chord symbols, fingerings and dynamics. If a tempo marking (quarter = number) is printed, give it as tempo. Give the title (or exercise number) of each piece if printed.`;
+Rests use step "R". Merge tied notes into one note. Ignore lyrics, chord symbols, fingerings and dynamics. If a tempo marking (quarter = number) is printed, give it as tempo. If a time signature is printed, give beatsPerBar as quarter-note beats per bar (4/4=4, 3/4=3, 2/4=2, 2/2=4, 6/8=3). Give the title (or exercise number) of each piece if printed.`;
 const FALLBACK=['gemini-3.5-flash','gemini-flash-latest','gemini-3.8-flash'];
-const PIECE={type:'OBJECT',properties:{title:{type:'STRING'},tempo:{type:'NUMBER'},notes:{type:'ARRAY',items:{type:'OBJECT',properties:{step:{type:'STRING',enum:['A','B','C','D','E','F','G','R']},alter:{type:'INTEGER'},octave:{type:'INTEGER'},beats:{type:'NUMBER'}},required:['step','beats']}}},required:['notes']};
+const PIECE={type:'OBJECT',properties:{title:{type:'STRING'},tempo:{type:'NUMBER'},beatsPerBar:{type:'NUMBER'},notes:{type:'ARRAY',items:{type:'OBJECT',properties:{step:{type:'STRING',enum:['A','B','C','D','E','F','G','R']},alter:{type:'INTEGER'},octave:{type:'INTEGER'},beats:{type:'NUMBER'}},required:['step','beats']}}},required:['notes']};
 const SCHEMA={type:'OBJECT',properties:{pieces:{type:'ARRAY',items:PIECE}},required:['pieces']};
 $('img').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const st=$('imgSt');
   const key=getKey();if(!key){st.className='stt err';st.textContent='先に「Gemini のキー」を入れて保存してください。';$('keyBox').open=true;return}
@@ -595,11 +661,11 @@ $('img').addEventListener('change',async e=>{const f=e.target.files[0];e.target.
     const txt=(d.candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join('');const j=JSON.parse(txt);
     const toQ=ns=>(ns||[]).map(n=>n.step==='R'?mkR(+n.beats||1):(n.octave==null?null:mkN(n.step,Math.max(-2,Math.min(2,n.alter|0)),n.octave|0,+n.beats||1))).filter(Boolean);
     const base=isPdf?f.name.replace(/\.[^.]+$/,''):'写真の楽譜';
-    const ps=(j.pieces||(j.notes?[j]:[])).map((p,i,a)=>({title:p.title||(a.length>1?base+' '+(i+1):base),tempo:p.tempo,q:toQ(p.notes)})).filter(p=>p.q.length);
+    const ps=(j.pieces||(j.notes?[j]:[])).map((p,i,a)=>({title:p.title||(a.length>1?base+' '+(i+1):base),tempo:p.tempo,bar:Math.round(+p.beatsPerBar)||4,q:toQ(p.notes)})).filter(p=>p.q.length);
     if(!ps.length)throw new Error(isPdf?'音符を読み取れませんでした。楽譜の PDF か確かめてください。':'音符を読み取れませんでした。明るく、まっすぐ撮り直してください。');
-    setLib(ps.map(p=>({title:p.title,tempo:p.tempo,text:toText(p.q)})));
+    setLib(ps.map(p=>({title:p.title,tempo:p.tempo,bar:p.bar,text:toText(p.q)})));
     const cut=d.candidates?.[0]?.finishReason==='MAX_TOKENS'?'（長すぎて最後のほうは切れました。PDF を分けて読んでください）':'';
-    st.className='stt';st.textContent=(ps.length>1?ps.length+'曲（'+ps.reduce((a,p)=>a+p.q.length,0)+'個の音符）を読みました。上の「曲」で選べます。':ps[0].q.length+'個の音符を読みました。')+'まちがいは「文字で直す」で直せます。'+cut}
+    st.className='stt';st.textContent=(ps.length>1?ps.length+'曲（'+ps.reduce((a,p)=>a+p.q.length,0)+'個の音符）を読みました。「楽譜」タブの曲の欄で選べます。':ps[0].q.length+'個の音符を読みました。')+'まちがいは「文字で直す」で直せます。'+cut;toSheet(st.textContent)}
   catch(err){st.className='stt err';st.textContent='読めませんでした：'+String(err.message||err)}});
 // はじめの状態
 $('pBpm').value=S.met.bpm;keyUI();
@@ -608,8 +674,8 @@ $('pBpm').value=S.met.bpm;keyUI();
  else{const q=sv&&sv.text?parseText(sv.text).out:[];
   lib=[q.length?{title:sv.title,text:sv.text}:{title:'見本：きらきら星',text:SAMPLE}];openPiece(0)}}
 
-// タブ（URLの #quiz #chart #sheet #metro #how で切り替え）
-const VIEWS=['quiz','chart','sheet','metro','how'];
+// タブ（URLの #quiz #chart #sheet #load #metro #how で切り替え）
+const VIEWS=['quiz','chart','sheet','load','metro','how'];
 const route=()=>{const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'quiz';
   document.querySelectorAll('[data-view]').forEach(el=>el.hidden=el.dataset.view!==v);
   document.querySelectorAll('[data-tab]').forEach(a=>a.dataset.tab===v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))};
