@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>トランペット運指ドリル</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#D97706">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="apple-mobile-web-app-title" content="運指ドリル">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Music&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
@@ -17,7 +22,7 @@
 :root{color-scheme:light dark;
 --bg:light-dark(#FFFBEB,#17120a);--ink:light-dark(#2a1a05,#f7ecd6);--sub:light-dark(#7a5a2a,#c9b08a);
 --brass:light-dark(#D97706,#F0A030);--brass2:light-dark(#B45309,#c97a12);--brassL:light-dark(#FCD38A,#ffd890);
---pur:light-dark(#7C3AED,#b49cff);--bad:light-dark(#C2410C,#ff8a5c);
+--pur:light-dark(#7C3AED,#b49cff);--ok:light-dark(#15803d,#6ee7a0);--bad:light-dark(#C2410C,#ff8a5c);
 --card:light-dark(#ffffff,#231a0e);--line:light-dark(#F3DFB8,#3d2e18);--staff:light-dark(#3a2a12,#e9dcc3)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -99,12 +104,24 @@ button:focus-visible{outline:3px solid var(--pur);outline-offset:2px}
 .pctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
 .sco{display:flex;flex-direction:column;gap:2px;background:var(--card);border:2px solid var(--line);border-radius:20px;padding:10px 8px}
 .sco svg{display:block;max-width:100%;height:auto;color:var(--staff);overflow:visible}
-#pieceRow[hidden]{display:none}
+#pieceRow[hidden],.sco[hidden],.flow[hidden]{display:none}
 .nt{cursor:pointer}
 .nt .hl{fill:var(--pur);opacity:0}
 .nt.on{color:var(--pur)}
 .nt.on .hl{opacity:.16}
 .nt.out .nm{fill:var(--sub)}
+.nt.done{color:var(--ok)}
+.nt.done .nm{fill:var(--ok)}
+.flow{position:relative;overflow:hidden;background:var(--card);border:2px solid var(--line);border-radius:20px;padding:10px 0;touch-action:pan-y}
+.flow svg{display:block;color:var(--staff);overflow:visible;will-change:transform}
+.flow .clefc{position:absolute;left:0;top:0;bottom:0;width:44px;background:linear-gradient(90deg,var(--card) 70%,transparent);pointer-events:none}
+.flow .nowl{position:absolute;top:6px;bottom:6px;width:4px;margin-left:-2px;border-radius:2px;background:var(--pur);opacity:.75;pointer-events:none;box-shadow:0 0 12px var(--pur)}
+.flow .dur{fill:currentColor;opacity:.22}
+.flow .nt.on .dur{opacity:.5}
+.flow .nt.on ellipse{filter:drop-shadow(0 0 4px var(--pur))}
+.kfig{display:block;width:100%;height:auto;margin:4px 0 10px}
+.kfig text{font-family:'Zen Maru Gothic',sans-serif;font-weight:700;fill:var(--ink)}
+.exb{font:inherit;font-size:14px;font-weight:700;min-height:36px;margin-top:4px;padding:0 10px;border-radius:10px;border:2px solid var(--brass);background:var(--bg);color:var(--ink);cursor:pointer;white-space:nowrap}
 .load{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px;align-items:start}
 .box{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:14px 16px}
 .box h3{font-size:18px;margin:0 0 6px}
@@ -256,14 +273,22 @@ details[open]>summary::before{content:'▾'}
       <select class="fld" id="pBar" aria-label="拍子"><option value="4">4拍子</option><option value="3">3拍子</option><option value="2">2拍子</option><option value="6">6拍子</option><option value="0">小節線なし</option></select>
       <label class="ck"><input type="checkbox" id="pCount" checked>カウント</label>
       <label class="ck"><input type="checkbox" id="pLbl" checked>音名と指</label>
+      <select class="fld" id="pView" aria-label="見せ方"><option value="score">楽譜で見る</option><option value="flow">流れる（音ゲー）</option></select>
     </div>
     <div class="sco" id="sco"></div>
-    <p class="hint" style="margin-top:10px">音符をタップすると音が鳴ります。再生中なら、その音から鳴らし直します。楽譜を入れかえるときは「読み込み」タブへ。</p>
+    <div class="flow" id="flow" hidden><svg id="flowSvg" aria-hidden="true"></svg><span class="clefc" id="flowClef"></span><i class="nowl" id="nowl"></i></div>
+    <p class="hint" style="margin-top:10px">音符をタップすると音が鳴ります。再生中なら、その音から鳴らし直します。吹き終わった音は緑になります。「流れる」にすると、音符が右から流れてきて、紫の線に来た音を吹きます。楽譜を入れかえるときは「読み込み」タブへ。</p>
   </section>
   <section data-view="load" hidden>
     <h2>楽譜を読み込む</h2>
     <p class="hint">読み込んだ楽譜は「楽譜」タブで、五線と運指を見ながら鳴らせます。</p>
     <div class="load">
+        <div class="box">
+          <h3>応援歌（応援団のみ）</h3>
+          <p class="hint">応援歌（OB戦2026の野手・投手54曲と突撃四連）は、応援団の中だけで使うためパスワードをかけています。パスワードを入れると、この端末の「楽譜」タブの曲の欄に入ります（1回入れればこの端末に残ります）。</p>
+          <div class="row"><input class="fld" type="password" id="oenPw" autocomplete="off" placeholder="パスワード" style="flex:1"><button class="pill" id="oenAdd">応援歌を入れる</button></div>
+          <p class="stt" id="oenSt"></p>
+        </div>
         <div class="box">
           <h3>写真・PDF から読む（Gemini）</h3>
           <p class="hint">紙の楽譜をスマホで撮るか、画像か PDF を選びます。PDF に曲がいくつも入っていても、全部読んで「楽譜」タブの曲の欄で選べるようにします（10ページくらいまで・14MBまで）。1段のメロディがいちばん正確です。読み間違いは下の「文字で直す」で直せます。</p>
@@ -299,6 +324,30 @@ details[open]>summary::before{content:'▾'}
 
     <article class="how" id="k-parts">
       <h3>各部の名前</h3>
+      <svg class="kfig" viewBox="0 0 640 285" role="img" aria-label="トランペットの各部の図">
+        <g fill="none" stroke="var(--brass)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M78 160 H262"/>
+          <path d="M262 112 H160 a26 26 0 0 1 0 -52 H262"/>
+          <path d="M376 112 H430"/>
+          <path d="M268 200 v22 a14 14 0 0 0 28 0 v-22"/>
+          <path d="M352 200 v26 a14 14 0 0 0 14 14 h40 a14 14 0 0 0 14 -14 v-14 H376"/>
+        </g>
+        <path d="M424 104 C520 104 560 86 622 44 L622 180 C560 138 520 120 424 120 Z" fill="var(--brassL)" stroke="var(--brass2)" stroke-width="3"/>
+        <path d="M22 150 L62 155 L80 158 L80 162 L62 165 L22 170 Q14 160 22 150 Z" fill="var(--brassL)" stroke="var(--brass2)" stroke-width="3"/>
+        <g fill="var(--brassL)" stroke="var(--brass2)" stroke-width="3">
+          <rect x="266" y="88" width="26" height="116" rx="6"/><rect x="306" y="88" width="26" height="116" rx="6"/><rect x="346" y="88" width="26" height="116" rx="6"/>
+          <rect x="270" y="66" width="18" height="22" rx="4"/><rect x="310" y="66" width="18" height="22" rx="4"/><rect x="350" y="66" width="18" height="22" rx="4"/>
+        </g>
+        <g font-size="15" text-anchor="middle" fill="var(--brass2)" style="font-weight:900"><text x="279" y="150" style="fill:var(--brass2)">1</text><text x="319" y="150" style="fill:var(--brass2)">2</text><text x="359" y="150" style="fill:var(--brass2)">3</text></g>
+        <circle cx="410" cy="240" r="7" fill="none" stroke="var(--brass2)" stroke-width="3"/>
+        <path d="M140 92 l-14 12" stroke="var(--brass2)" stroke-width="4" stroke-linecap="round"/>
+        <g stroke="var(--sub)" stroke-width="1.5"><path d="M40 150 V138"/><path d="M180 160 V190"/><path d="M319 64 V44"/><path d="M150 52 V30"/><path d="M282 238 V254"/><path d="M128 104 L100 90"/><path d="M590 176 V196"/><path d="M418 240 H428"/></g>
+        <g font-size="21" text-anchor="middle">
+          <text x="4" y="132" text-anchor="start">マウスピース</text><text x="180" y="212">リードパイプ</text><text x="319" y="38">ピストン</text><text x="150" y="22">主管抜差管</text>
+          <text x="282" y="276">第1抜差管</text><text x="4" y="90" text-anchor="start">つば抜き</text><text x="590" y="218">ベル</text><text x="432" y="248" text-anchor="start">第3抜差管</text>
+        </g>
+      </svg>
+      <p class="hint">図はわかりやすくした形です。実物は管が重なって見えます。</p>
       <table class="vt"><tbody>
         <tr><td class="w">マウスピース</td><td>口を当てて、唇をふるわせるところ。本体には軽く差しこむだけ（ねじこまない）。</td></tr>
         <tr><td class="w">リードパイプ</td><td>マウスピースから息が最初に入る管。</td></tr>
@@ -315,6 +364,16 @@ details[open]>summary::before{content:'▾'}
       <h4>左手</h4>
       <ul><li>ピストンのまわりの管を包むように持ち、楽器の重さは左手で支える。</li><li>第3抜差管のリングに薬指（または中指）を入れる。</li></ul>
       <h4>右手</h4>
+      <svg class="kfig" viewBox="0 0 420 170" role="img" aria-label="右手の指とピストンの図" style="max-width:420px">
+        <text x="20" y="24" font-size="15" style="fill:var(--sub)">上から見たところ　← 口の側</text>
+        <path d="M20 80 H400" stroke="var(--brass)" stroke-width="8" stroke-linecap="round"/>
+        <g fill="var(--brassL)" stroke="var(--brass2)" stroke-width="3"><circle cx="120" cy="80" r="26"/><circle cx="210" cy="80" r="26"/><circle cx="300" cy="80" r="26"/></g>
+        <g font-size="22" text-anchor="middle" style="font-weight:900"><text x="120" y="88">1</text><text x="210" y="88">2</text><text x="300" y="88">3</text></g>
+        <g font-size="15" text-anchor="middle"><text x="120" y="134">人差し指</text><text x="210" y="134">中指</text><text x="300" y="134">薬指</text></g>
+        <g font-size="13" text-anchor="middle" style="fill:var(--sub)"><text x="210" y="158">指の腹（指先）でまっすぐ下まで押す</text></g>
+        
+      </svg>
+
       <ul><li>親指は第1ピストンの下あたりの管にそえる。</li><li>人差し指・中指・薬指の指先（腹）をピストンの上にのせる。指は軽く丸める。</li><li>小指はフックに軽くそえるか、浮かせておく。フックを引っぱって楽器を口に押しつけない。</li><li>ピストンは、まっすぐ下まで押し切る。途中で止まると音がつまる。</li></ul>
       <h4>姿勢</h4>
       <ul><li>背すじをのばして、肩とひじの力をぬく。</li><li>座るときは椅子に浅くかけ、足の裏を床につける。</li><li>ベルはまっすぐ前か、少し下向き。楽譜は目の高さに置き、首を曲げない。</li></ul>
@@ -329,6 +388,16 @@ details[open]>summary::before{content:'▾'}
     <article class="how" id="k-emb">
       <h3>口の形（アンブシュア）とバズィング</h3>
       <h4>口の形</h4>
+      <svg class="kfig" viewBox="0 0 420 200" role="img" aria-label="マウスピースを当てる位置の図" style="max-width:420px">
+        <path d="M70 100 Q140 66 210 82 Q280 66 350 100 Q280 104 210 100 Q140 104 70 100 Z" fill="light-dark(#e8a39a,#b8746c)"/>
+        <path d="M70 100 Q140 104 210 100 Q280 104 350 100 Q280 140 210 140 Q140 140 70 100 Z" fill="light-dark(#d98b82,#a2625b)"/>
+        <circle cx="210" cy="96" r="44" fill="none" stroke="var(--brass2)" stroke-width="8"/>
+        <circle cx="210" cy="96" r="44" fill="none" stroke="var(--brassL)" stroke-width="3" stroke-dasharray="4 6"/>
+        <g stroke="var(--sub)" stroke-width="1.5"><path d="M262 70 L320 40"/><path d="M262 124 L320 164"/><path d="M70 100 L40 62"/></g>
+        <g font-size="14"><text x="324" y="44">上唇が少し多め</text><text x="324" y="170">下唇</text><text x="8" y="56">口角はしっかり</text></g>
+        <text x="210" y="192" font-size="13" text-anchor="middle" style="fill:var(--sub)">左右は真ん中。上下は人によってちがうので、鏡で同じ位置を確かめる</text>
+      </svg>
+
       <ul><li>「ム」と言うときのように、上下の唇を軽く合わせる。</li><li>口角はしっかり、唇の真ん中はやわらかく。頬はふくらませない。</li><li>マウスピースは唇の真ん中あたりに当てる。上下の位置は人によってちがう（上唇が少し多めの人が多い）。鏡で見て、毎回同じ位置にする。</li><li>押しつけすぎない。高い音を押しつけで出すと、唇がすぐ疲れて痛くなる。</li></ul>
       <h4>バズィング（唇の振動の練習）</h4>
       <ol><li>唇だけで「ブー」とふるわせる（馬のいななきの「ブルル」ではなく、まっすぐな「ブー」）。</li><li>マウスピースだけを当てて「ブー」と鳴らす。</li><li>マウスピースのまま、サイレンのように音を上げ下げする。</li></ol>
@@ -374,10 +443,10 @@ details[open]>summary::before{content:'▾'}
       <h3>練習メニュー（1回20〜30分の例）</h3>
       <table class="vt"><tbody>
         <tr><td class="w">準備 3分</td><td>バズィング。唇だけ→マウスピースだけで「ブー」。</td></tr>
-        <tr><td class="w">ロングトーン 5分</td><td>ソ（開放）など出しやすい音を、メトロノーム60で4〜8拍。同じ大きさ・同じ高さでまっすぐ。</td></tr>
-        <tr><td class="w">リップスラー 5分</td><td>指を変えずに、唇と息だけで ド→ソ→ド（開放）、シ→ファ♯→シ（2）と上下する。</td></tr>
-        <tr><td class="w">タンギング 3分</td><td>同じ音で「トゥトゥトゥトゥ」。4分音符→8分音符。</td></tr>
-        <tr><td class="w">音階・曲 10分</td><td>運指表とクイズで指を確かめ、「楽譜」タブでゆっくり鳴らしながら一緒に吹く。</td></tr>
+        <tr><td class="w">ロングトーン 5分</td><td>ソ（開放）など出しやすい音を、メトロノーム60で4〜8拍。同じ大きさ・同じ高さでまっすぐ。<br><button class="exb" data-ex="0">♪ 楽譜で開く</button></td></tr>
+        <tr><td class="w">リップスラー 5分</td><td>指を変えずに、唇と息だけで ド→ソ→ド（開放）、シ→ファ♯→シ（2）と上下する。<br><button class="exb" data-ex="1">♪ 楽譜で開く</button></td></tr>
+        <tr><td class="w">タンギング 3分</td><td>同じ音で「トゥトゥトゥトゥ」。4分音符→8分音符。<br><button class="exb" data-ex="2">♪ 楽譜で開く</button></td></tr>
+        <tr><td class="w">音階・曲 10分</td><td>運指表とクイズで指を確かめ、「楽譜」タブでゆっくり鳴らしながら一緒に吹く。<br><button class="exb" data-ex="3">♪ 音階を楽譜で開く</button></td></tr>
       </tbody></table>
       <p class="tip">吹いた時間と同じくらい休むのがコツ。唇が疲れたら、その日はおしまい。長い時間を週1回より、短くても毎日のほうが上達します。</p>
       <h4>めあての音域</h4>
@@ -607,12 +676,23 @@ const LB='tp-lib';let lib=[],li=0;
 const libSave=()=>{try{localStorage.setItem(LB,JSON.stringify({lib,li}))}catch(e){}};
 const shSave=()=>{try{localStorage.setItem(SH,JSON.stringify({title,text:toText(seq)}))}catch(e){}
   if(lib[li]){lib[li].title=title;lib[li].text=toText(seq);libSave()}};
+const esc=t=>String(t).replace(/[<>&"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'})[c]);
 const pieceUI=()=>{$('pieceRow').hidden=lib.length<2;
-  $('piece').innerHTML=lib.map((x,i)=>`<option value="${i}">${i+1}. ${(x.title||'（題名なし）').replace(/[<>&"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'})[c])}</option>`).join('');$('piece').value=li};
+  const gs=[...new Set(lib.map(x=>x.g||'自分の曲'))];
+  $('piece').innerHTML=gs.map(g=>`<optgroup label="${esc(g)}">`+lib.map((x,i)=>(x.g||'自分の曲')===g?`<option value="${i}">${esc(x.title||'（題名なし）')}</option>`:'').join('')+'</optgroup>').join('');$('piece').value=li};
 const openPiece=i=>{li=Math.max(0,Math.min(i,lib.length-1));const x=lib[li];if(!x)return;pStop();
   if(x.tempo>=30&&x.tempo<=240)$('pBpm').value=Math.round(x.tempo);$('pBar').value=[0,2,3,4,6].includes(x.bar)?x.bar:4;setSeq(parseText(x.text).out,x.title);pieceUI();libSave()};
 // 新しく読み込んだ曲（1曲だけのときは一覧を置きかえ、PDF などで何曲もあるときは一覧ごと置きかえ）
-const setLib=ps=>{lib=ps;li=0;openPiece(0)};
+const setLib=ps=>{lib=[...ps,...lib.filter(x=>x.g)];li=0;openPiece(0)};
+// 応援歌と練習曲（はじめから入れておく）
+// 応援歌は応援団の中だけで使うため、暗号化した oen.enc に入れている（パスワードを入れた端末にだけ出る）
+const EX=[
+ {title:'ロングトーン（ド〜ソ）',bar:4,tempo:60,text:'C4/4 R/4 D4/4 R/4 E4/4 R/4 F4/4 R/4 G4/4 R/4'},
+ {title:'リップスラー（開放・2・1・1と2）',bar:4,tempo:60,text:'C4 G4 C5 G4 C4/2 R/2 B3 F#4 B4 F#4 B3/2 R/2 Bb3 F4 Bb4 F4 Bb3/2 R/2 A3 E4 A4 E4 A3/2 R/2'},
+ {title:'タンギング（ソとド）',bar:4,tempo:72,text:'G4 G4 G4 G4 G4/0.5 G4/0.5 G4/0.5 G4/0.5 G4/0.5 G4/0.5 G4/0.5 G4/0.5 C5 C5 C5 C5 C5/0.5 C5/0.5 C5/0.5 C5/0.5 C5/0.5 C5/0.5 C5/0.5 C5/0.5 G4/4'},
+ {title:'音階（ド〜ド）',bar:4,tempo:72,text:'C4 D4 E4 F4 G4 A4 B4 C5 C5 B4 A4 G4 F4 E4 D4 C4 C4/4'}];
+const addGroup=(arr,g)=>{let n=0;for(const x of arr)if(!lib.some(y=>y.g===g&&y.title===x.title)){lib.push({...x,g});n++}return n};
+const openEx=i=>{addGroup(EX,'練習');const k=lib.findIndex(y=>y.g==='練習'&&y.title===EX[i].title);openPiece(k);toSheet('練習「'+EX[i].title+'」を開きました。')};
 // 楽譜をまとめて描く（1段ずつの svg。幅に合わせて小節で折り返す）
 const sco=$('sco');let scoW=0;
 const SG=10,STOP=46,SB=STOP+4*SG,syD=d=>SB-(d-30)*SG/2;
@@ -668,8 +748,33 @@ const renderScore=()=>{
         h+=`<g class="nt${z.m!==null&&FING[z.m]===undefined?' out':''}" data-i="${n.i}"><rect class="hl" x="${x}" y="4" width="${w}" height="${H-8}" rx="6"/>${noteSvg(z,x+n.a+11+(w-n.w)/3,lbl,ly)}</g>`}
       x+=w});
     return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true">${h}</svg>`}).join('')||'<p class="hint">音符がありません。「読み込み」タブで楽譜を入れてください。</p>';
-  const el=sco.querySelector(`.nt[data-i="${pos}"]`);if(el)el.classList.add('on')};
+  markNotes()};
 if(window.ResizeObserver)new ResizeObserver(()=>{if(sco.clientWidth&&sco.clientWidth!==scoW)renderScore()}).observe(sco);
+// 流れる表示（音ゲーのように、音符が右から紫の線へ流れてくる）
+const flow=$('flow'),fsv=$('flowSvg'),PXB=72,FX=24;let bAt=[],flowW=0;
+const nowX=()=>Math.round(flow.clientWidth*.3);
+const renderFlow=()=>{
+  bAt=[];let acc=0;for(const x of seq){bAt.push(acc);acc+=x.b}
+  const lbl=$('pLbl').checked,bar=barBeats();
+  const low=Math.max(SB,...seq.filter(x=>x.m!==null).map(x=>syD(LET.indexOf(x.s.l)+7*x.s.o))),ly=Math.max(SB+46,low+22),H=lbl?ly+26:Math.max(SB+44,low+16);
+  const W=FX+acc*PXB+40;let h='';
+  for(let q=0;q<5;q++)h+=`<line x1="-2000" x2="${W+2000}" y1="${SB-q*SG}" y2="${SB-q*SG}" stroke="var(--staff)" stroke-width="1.2"/>`;
+  if(bar)for(let b=bar;b<acc-1e-3;b+=bar)h+=`<line x1="${FX+b*PXB-14}" x2="${FX+b*PXB-14}" y1="${SB-4*SG}" y2="${SB}" stroke="var(--staff)" stroke-width="1.2"/>`;
+  h+=`<line x1="${FX+acc*PXB-14}" x2="${FX+acc*PXB-14}" y1="${SB-4*SG}" y2="${SB}" stroke="var(--staff)" stroke-width="3"/>`;
+  seq.forEach((x,i)=>{const cx=FX+bAt[i]*PXB,w=x.b*PXB;
+    const yy=x.m===null?SB-2*SG:syD(LET.indexOf(x.s.l)+7*x.s.o);
+    h+=`<g class="nt${x.m!==null&&FING[x.m]===undefined?' out':''}" data-i="${i}"><rect class="hl" x="${cx-12}" y="4" width="${Math.max(24,w)}" height="${H-8}" rx="6"/>`+
+      (x.m!==null&&w>22?`<rect class="dur" x="${cx+7}" y="${yy-3}" width="${w-22}" height="6" rx="3"/>`:'')+noteSvg(x,cx,lbl,ly)+'</g>'});
+  fsv.setAttribute('viewBox',`0 0 ${W} ${H}`);fsv.setAttribute('width',W);fsv.setAttribute('height',H);fsv.innerHTML=h;
+  $('flowClef').innerHTML=`<svg width="44" height="${H}" viewBox="0 0 44 ${H}" style="margin-top:10px"><text x="6" y="${SB-SG}" dy="${SG*.95}" font-family="'Noto Music',serif" font-size="${SG*4.6}" fill="var(--staff)">𝄞</text></svg>`;
+  flowW=flow.clientWidth;$('nowl').style.left=nowX()+'px';flowAt(bAt[pos]||0);markNotes()};
+const flowAt=beat=>{fsv.style.transform=`translateX(${nowX()-FX-beat*PXB}px)`};
+const viewMode=()=>$('pView').value;
+const setView=v=>{$('pView').value=v;sco.hidden=v==='flow';flow.hidden=v!=='flow';try{localStorage.setItem('tp-view',v)}catch(e){}
+  if(v==='flow')renderFlow();else renderScore()};
+if(window.ResizeObserver)new ResizeObserver(()=>{if(flow.clientWidth&&flow.clientWidth!==flowW){flowW=flow.clientWidth;$('nowl').style.left=nowX()+'px';if(!pl.on)flowAt(bAt[pos]||0)}}).observe(flow);
+// 吹き終わった音（緑）と今の音（紫）
+const markNotes=()=>{for(const box of [sco,fsv])box.querySelectorAll('.nt').forEach(c=>{const i=+c.dataset.i;c.classList.toggle('on',i===pos);c.classList.toggle('done',pl.on&&i<pos)})};
 const renderNow=i=>{
   pos=Math.max(0,Math.min(i,seq.length-1));const x=seq[pos];
   $('shPos').textContent=seq.length?pos+1:0;$('shLen').textContent=seq.length;
@@ -678,14 +783,14 @@ const renderNow=i=>{
   else{const f=FING[x.m];$('nowName').textContent=jp(x.s);
     $('nowFg').textContent=f===undefined?'この表にない音':fingTxt(f);
     $('nowDots').innerHTML=f===undefined?'':[1,2,3].map(v=>`<i class="${f.includes(String(v))?'p':''}"></i>`).join('')}
-  sco.querySelectorAll('.nt.on').forEach(c=>c.classList.remove('on'));
-  const el=sco.querySelector(`.nt[data-i="${pos}"]`);
-  if(el){el.classList.add('on');
+  markNotes();if(!pl.on&&!flow.hidden)flowAt(bAt[pos]||0);
+  const el=sco.hidden?null:sco.querySelector(`.nt[data-i="${pos}"]`);
+  if(el){
     if(pl.on){const r=el.closest('svg').getBoundingClientRect(),top=$('pbar').getBoundingClientRect().bottom;
       if(r.top<top||r.bottom>innerHeight)window.scrollBy({top:r.top-top-8,behavior:'smooth'})}}
 };
 const setSeq=(q,t)=>{seq=q;title=t||'';$('shTitle').textContent=title||'（題名なし）';
-  $('txt').value=toText(seq);pos=0;renderScore();renderNow(0);shSave()};
+  $('txt').value=toText(seq);pos=0;if(flow.hidden)renderScore();else renderFlow();renderNow(0);shSave()};
 // 再生
 let pl={on:false,out:null,starts:[],end:0,raf:0};
 const voice=(m,t,dur,out)=>{const f=440*2**((m-2-69)/12),o=ac.createOscillator(),o2=ac.createOscillator(),lp=ac.createBiquadFilter(),g=ac.createGain(),g2=ac.createGain();
@@ -694,7 +799,7 @@ const voice=(m,t,dur,out)=>{const f=440*2**((m-2-69)/12),o=ac.createOscillator()
   lp.type='lowpass';lp.Q.value=4;lp.frequency.setValueAtTime(f*1.5,t);lp.frequency.linearRampToValueAtTime(f*5,t+.06);
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.2,t+.03);g.gain.setValueAtTime(.17,e-.04);g.gain.linearRampToValueAtTime(0,e);
   o.connect(lp);o2.connect(g2).connect(lp);lp.connect(g).connect(out);o.start(t);o2.start(t);o.stop(e+.02);o2.stop(e+.02)};
-const pStop=()=>{if(pl.out){try{pl.out.disconnect()}catch(e){}}pl.out=null;cancelAnimationFrame(pl.raf);pl.on=false;$('pPlay').setAttribute('aria-pressed','false');$('pPlay').textContent='再生'};
+const pStop=()=>{if(pl.out){try{pl.out.disconnect()}catch(e){}}pl.out=null;cancelAnimationFrame(pl.raf);pl.on=false;$('pPlay').setAttribute('aria-pressed','false');$('pPlay').textContent='再生';if(typeof markNotes==='function'&&seq.length){markNotes();if(!flow.hidden)flowAt(bAt[pos]||0)}};
 const pStart=from=>{try{
   if(!seq.length)return;pStop();
   ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();
@@ -702,22 +807,39 @@ const pStart=from=>{try{
   pl.out=ac.createGain();pl.out.connect(ac.destination);
   let t=ac.currentTime+.1;
   if($('pCount').checked){for(let k=0,n=barBeats()||S.met.beats;k<n;k++){click(t,k===0,pl.out);t+=spb}}
+  pl.t0=t;pl.spb=spb;pl.b0=bAt[from]||0;
   pl.starts=[];for(let i=from;i<seq.length;i++){pl.starts.push([i,t]);if(seq[i].m!==null)voice(seq[i].m,t,seq[i].b*spb,pl.out);t+=seq[i].b*spb}
   pl.end=t;pl.on=true;$('pPlay').setAttribute('aria-pressed','true');$('pPlay').textContent='停止';renderNow(from);
   let shown=-1;const step=()=>{const now=ac.currentTime;if(now>=pl.end){pStop();return}
     let k=-1;for(const [i,st] of pl.starts){if(st<=now)k=i;else break}
-    if(k>=0&&k!==shown){shown=k;renderNow(k)}pl.raf=requestAnimationFrame(step)};
+    if(k>=0&&k!==shown){shown=k;renderNow(k)}
+    if(!flow.hidden)flowAt(pl.b0+(now-pl.t0)/pl.spb);
+    pl.raf=requestAnimationFrame(step)};
   pl.raf=requestAnimationFrame(step);
 }catch(e){pStop()}};
 $('piece').addEventListener('change',e=>openPiece(+e.target.value));
-$('pBar').addEventListener('change',()=>{if(lib[li]){lib[li].bar=barBeats();libSave()}renderScore()});
-$('pLbl').addEventListener('change',renderScore);
+$('pBar').addEventListener('change',()=>{if(lib[li]){lib[li].bar=barBeats();libSave()}flow.hidden?renderScore():renderFlow()});
+$('pLbl').addEventListener('change',()=>flow.hidden?renderScore():renderFlow());
+$('pView').addEventListener('change',e=>setView(e.target.value));
+fsv.addEventListener('click',e=>noteTap(e));
+// 応援歌：oen.enc をパスワードで開く（PBKDF2-SHA256 → AES-GCM。tools/oen_encrypt.py と同じ手順）
+const b64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
+$('oenAdd').addEventListener('click',async()=>{const st=$('oenSt'),pw=$('oenPw').value.trim();if(!pw){st.className='stt err';st.textContent='パスワードを入れてください。';return}
+  st.className='stt';st.textContent='開いています…';
+  try{const e=await (await fetch('oen.enc',{cache:'no-cache'})).json();
+    const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
+    const key=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:b64(e.salt),iterations:e.iter},km,{name:'AES-GCM',length:256},false,['decrypt']);
+    let songs;try{songs=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(e.iv)},key,b64(e.ct))))}catch(x){throw new Error('パスワードがちがいます。')}
+    const n=addGroup(songs,'応援歌');libSave();pieceUI();$('oenPw').value='';
+    st.textContent=n?n+'曲を「楽譜」タブの曲の欄に入れました。':'応援歌は全部入っています。'}
+  catch(err){st.className='stt err';st.textContent=String(err.message||err).includes('パスワード')?err.message:'開けませんでした（ネットにつながっているか確かめてください）。'}});
 // 読み込みが終わったら楽譜タブへ
 const toSheet=m=>{$('shMsg').textContent=m;location.hash='#sheet'};
 $('pieceDel').addEventListener('click',()=>{if(lib.length<2||!confirm('「'+(lib[li].title||'この曲')+'」を一覧から消しますか'))return;lib.splice(li,1);openPiece(Math.min(li,lib.length-1))});
 $('pPlay').addEventListener('click',()=>pl.on?pStop():pStart(pos>=seq.length-1?0:pos));
-sco.addEventListener('click',e=>{const c=e.target.closest('.nt');if(!c)return;const i=+c.dataset.i;
-  if(pl.on)pStart(i);else{renderNow(i);if(seq[i].m!==null)play(seq[i].m)}});
+const noteTap=e=>{const c=e.target.closest('.nt');if(!c)return;const i=+c.dataset.i;
+  if(pl.on)pStart(i);else{renderNow(i);if(seq[i].m!==null)play(seq[i].m)}};
+sco.addEventListener('click',noteTap);
 // 文字
 $('txtApply').addEventListener('click',()=>{const {out,bad}=parseText($('txt').value);const st=$('txtSt');
   if(bad.length){st.className='stt err';st.textContent='読めない書き方：'+bad.slice(0,5).join(' ');return}
@@ -800,10 +922,14 @@ $('img').addEventListener('change',async e=>{const f=e.target.files[0];e.target.
   catch(err){st.className='stt err';st.textContent='読めませんでした：'+String(err.message||err)}});
 // はじめの状態
 $('pBpm').value=S.met.bpm;keyUI();
-{let lb=null,sv=null;try{lb=JSON.parse(localStorage.getItem(LB)||'null');sv=JSON.parse(localStorage.getItem(SH)||'null')}catch(e){}
- if(lb&&Array.isArray(lb.lib)&&lb.lib.length){lib=lb.lib;openPiece(lb.li|0)}
+{let lb=null,sv=null,vw='score';try{lb=JSON.parse(localStorage.getItem(LB)||'null');sv=JSON.parse(localStorage.getItem(SH)||'null');vw=localStorage.getItem('tp-view')||'score'}catch(e){}
+ $('pView').value=vw;sco.hidden=vw==='flow';flow.hidden=vw!=='flow';
+ if(lb&&Array.isArray(lb.lib)&&lb.lib.length){lib=lb.lib;li=lb.li|0}
  else{const q=sv&&sv.text?parseText(sv.text).out:[];
-  lib=[q.length?{title:sv.title,text:sv.text}:{title:'見本：きらきら星',text:SAMPLE}];openPiece(0)}}
+  lib=[q.length?{title:sv.title,text:sv.text}:{title:'見本：きらきら星',text:SAMPLE}]}
+ let added=false;try{added=!!localStorage.getItem('tp-oen-v1')}catch(e){}
+ if(!added){addGroup(EX,'練習');try{localStorage.setItem('tp-oen-v1','1')}catch(e){}}
+ openPiece(li)}
 
 // タブ（URLの #quiz #chart #sheet #load #metro #how で切り替え）
 const VIEWS=['quiz','chart','sheet','load','metro','how'];
@@ -813,9 +939,10 @@ const route=()=>{const v=VIEWS.includes(location.hash.slice(1))?location.hash.sl
 window.addEventListener('hashchange',()=>{route();window.scrollTo(0,0)});route();
 // 知識：目次で飛ぶ・♪で鳴らす
 $('ktoc').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)$(b.dataset.go).scrollIntoView({behavior:'smooth',block:'start'})});
-document.querySelector('[data-view="how"]').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b)play(+b.dataset.m)});
+document.querySelector('[data-view="how"]').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b)play(+b.dataset.m);const x=e.target.closest('[data-ex]');if(x)openEx(+x.dataset.ex)});
 
 score();renderChart();setLv(S.lv);
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 document.fonts?.ready?.then(()=>cur&&drawStaff(cur.s));
 }
 </script>
